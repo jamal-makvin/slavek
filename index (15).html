@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Открываем ссылку в браузере</title>
+  <style>
+    :root{color-scheme:dark;--bg:#06101e;--card:#0d1a2b;--text:#f5f7fb;--muted:#aab7ca;--blue:#2788ff;--blue2:#146cdf;--line:rgba(255,255,255,.1);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#123056 0,#081525 34%,var(--bg) 70%);color:var(--text);padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+    .card{width:min(100%,430px);padding:34px 24px 24px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,rgba(17,35,58,.97),rgba(7,17,30,.98));box-shadow:0 24px 80px rgba(0,0,0,.38);text-align:center}
+    .icon{width:82px;height:82px;margin:0 auto 22px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#2996ff,#1264d2);box-shadow:0 14px 36px rgba(25,126,244,.3)}
+    .icon svg{width:42px;height:42px}h1{font-size:30px;line-height:1.12;margin:0 0 12px;letter-spacing:-.7px}p{margin:0;color:var(--muted);font-size:17px;line-height:1.5}.status{min-height:26px;margin:16px 0 20px;font-size:14px;color:#7fb9ff}.spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid rgba(127,185,255,.25);border-top-color:#7fb9ff;border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .button{width:100%;min-height:58px;border:0;border-radius:17px;background:linear-gradient(180deg,var(--blue),var(--blue2));color:white;font:700 17px/1.2 inherit;cursor:pointer;box-shadow:0 12px 28px rgba(22,111,226,.3);transition:transform .15s,filter .15s}.button:active{transform:scale(.985)}.button:focus-visible{outline:3px solid white;outline-offset:3px}.secondary{margin-top:12px;background:transparent;border:1px solid var(--line);box-shadow:none;color:#d9e6f6}
+    .hint{display:none;margin:20px 0 18px;padding:16px;text-align:left;border-radius:17px;background:rgba(255,255,255,.055);border:1px solid var(--line)}.hint strong{display:block;margin-bottom:7px;font-size:15px}.hint ol{margin:0;padding-left:21px;color:#c8d3e2;font-size:14px;line-height:1.55}.fine{margin-top:18px;font-size:12px;color:#718198}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);padding:11px 16px;border-radius:12px;background:#f6f8fb;color:#101827;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-height:620px){.card{padding-top:24px}.icon{width:65px;height:65px;margin-bottom:14px}.icon svg{width:34px;height:34px}h1{font-size:26px}}
+    @media(prefers-reduced-motion:reduce){.spinner{animation:none}.button,.toast{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+    <h1 id="title">Открываем в браузере</h1>
+    <p id="lead">Секунду — подготовим безопасный переход.</p>
+    <div class="status" id="status"><span class="spinner"></span>Определяем устройство…</div>
+    <section class="hint" id="iosHint">
+      <strong>На iPhone нужен один шаг:</strong>
+      <ol><li>Нажмите <b>⋯</b> в правом верхнем углу.</li><li>Выберите «Открыть в браузере» или Safari.</li></ol>
+    </section>
+    <button class="button" id="openBtn" type="button">Открыть в браузере</button>
+    <button class="button secondary" id="copyBtn" type="button">Скопировать ссылку</button>
+    <p class="fine">Если переход не начался, нажмите синюю кнопку.</p>
+  </main>
+  <div class="toast" id="toast" role="status">Ссылка скопирована</div>
+  <script>
+  (() => {
+    'use strict';
+    const TARGET = 'https://wndpr.bond/r/LUCKYBEAR/QKDKV7?sub1=vk';
+    const ua = navigator.userAgent || '';
+    const preview = new URLSearchParams(location.search).get('preview');
+    const isAndroid = preview === 'android' || /Android/i.test(ua);
+    const isIOS = preview === 'ios' || /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isVK = preview === 'android' || preview === 'ios' || /VKApp|VKAndroidApp|VK_iOS|VKontakte/i.test(ua);
+    const isOtherInApp = /Instagram|FBAN|FBAV|TikTok|Telegram/i.test(ua);
+    const isInApp = isVK || isOtherInApp;
+    const $ = id => document.getElementById(id);
+    const status = $('status'), title = $('title'), lead = $('lead'), openBtn = $('openBtn');
+    const intentUrl = 'intent://wndpr.bond/r/LUCKYBEAR/QKDKV7?sub1=vk#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=' + encodeURIComponent(TARGET) + ';end';
+
+    function direct(){ window.location.replace(TARGET); }
+    function openExternal(){
+      if (isAndroid && isInApp) {
+        window.location.href = intentUrl;
+        setTimeout(() => { status.textContent = 'Не открылось? Нажмите ⋮ → «Открыть в браузере»'; }, 1200);
+      } else if (isIOS && isInApp) {
+        if (navigator.share) navigator.share({url: TARGET}).catch(() => {});
+        else direct();
+      } else direct();
+    }
+
+    openBtn.addEventListener('click', openExternal);
+    $('copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(TARGET); }
+      catch (_) { const t=document.createElement('textarea');t.value=TARGET;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove(); }
+      const toast=$('toast');toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);
+    });
+
+    if (isAndroid && isInApp) {
+      title.textContent = 'Переходим в браузер';
+      lead.textContent = 'Сейчас попробуем открыть ссылку вне приложения VK.';
+      status.innerHTML = '<span class="spinner"></span>Открываем основной браузер…';
+      if (!preview) setTimeout(openExternal, 650);
+    } else if (isIOS && isInApp) {
+      title.textContent = 'Откройте в Safari';
+      lead.textContent = 'VK на iPhone не разрешает сайту переключить браузер автоматически.';
+      status.textContent = 'Следуйте инструкции ниже';
+      $('iosHint').style.display = 'block';
+      openBtn.textContent = 'Показать меню открытия';
+    } else {
+      title.textContent = 'Всё готово';
+      lead.textContent = 'Перенаправляем вас по ссылке…';
+      status.innerHTML = '<span class="spinner"></span>Переход…';
+      openBtn.textContent = 'Перейти сейчас';
+      if (!preview) setTimeout(direct, 700);
+    }
+  })();
+  </script>
+</body>
+</html>

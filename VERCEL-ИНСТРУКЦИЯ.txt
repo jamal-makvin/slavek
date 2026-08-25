@@ -1,0 +1,19 @@
+КАК ЗАГРУЗИТЬ НА VERCEL
+
+1. Распакуйте архив. В одной папке должны лежать:
+   - index.html
+   - vercel.json
+
+2. Загрузите ВСЮ папку в GitHub-репозиторий или импортируйте её в Vercel.
+
+3. В Vercel → Project Settings → Build and Deployment:
+   Framework Preset: Other
+   Root Directory: пусто (корень репозитория)
+   Build Command: оставить пустым
+   Output Directory: оставить пустым
+   Install Command: оставить пустым
+
+4. Нажмите Redeploy без Build Cache.
+
+Ошибка 404 NOT_FOUND означает, что Vercel не нашёл index.html в выбранной
+Root Directory. Она возникает до выполнения кода прелендинга.
